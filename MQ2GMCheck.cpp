@@ -381,28 +381,32 @@ void GMTrack::CheckAlerts()
 	// Remove ourself if we were placed in the list
 	if (!GMNames.empty())
 	{
-		for (auto it = GMNames.begin(); it != GMNames.end(); it++)
+		for (auto it = GMNames.begin(); it != GMNames.end(); )
 		{
 			const PlayerClient* pSpawn = GetSpawnByName(it->first.c_str());
 			if (pSpawn && pSpawn->GM && pSpawn->SpawnID == pLocalPlayer->SpawnID)
 			{
-				GMNames.erase(it);
+				it = GMNames.erase(it);
+			}
+			else
+			{
+				++it;
 			}
 		}
 	}
 	// Remove any GMs that left
 	if (!GMNames.empty())
 	{
-		for (auto it = GMNames.begin(); it != GMNames.end(); it++)
+		for (auto it = GMNames.begin(); it != GMNames.end(); )
 		{
 			const PlayerClient* pSpawn = GetSpawnByName(it->first.c_str());
-			if (!pSpawn)
+			if (!pSpawn || !pSpawn->GM)
 			{
-				GMNames.erase(it);
+				it = GMNames.erase(it);
 			}
-			else if (!pSpawn->GM)
+			else
 			{
-				GMNames.erase(it);
+				++it;
 			}
 		}
 	}
@@ -472,11 +476,15 @@ void GMTrack::AddGM(const char* gm_name)
 
 void GMTrack::RemoveGM(const char* gm_name)
 {
-	for (auto it = GMNames.begin(); it != GMNames.end(); it++)
+	for (auto it = GMNames.begin(); it != GMNames.end(); )
 	{
 		if (!_stricmp(it->first.c_str(), gm_name))
 		{
-			GMNames.erase(it);
+			it = GMNames.erase(it);
+		}
+		else
+		{
+			++it;
 		}
 	}
 }
